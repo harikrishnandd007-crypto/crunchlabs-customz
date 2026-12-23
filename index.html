@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRUNCHLABS CUSTOMZ — Kerala Automotive Modification &amp; Custom Builds Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       REQUIREMENT #1: GLOBAL RESET WITH BOX-SIZING: BORDER-BOX
+       ==========================================================================
+       What this fixes:
+       By default, CSS uses `box-sizing: content-box`. Under `content-box`,
+       declaring `width: 100%` plus `padding: 1.5rem` and `border: 0.125rem`
+       causes the element's rendered width to exceed 100% (100% + 3.25rem),
+       triggering unexpected horizontal overflow and breaking fluid grid math.
+
+       Setting `box-sizing: border-box` on every element (`*`) and its
+       pseudo-elements (`*::before`, `*::after`) tells the browser to include
+       padding and border *inside* the declared width and height.
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    /* ==========================================================================
+       DESIGN TOKENS & REQUIREMENT #6: ROOT FONT SIZE (100% FOR REM SCALING)
+       ==========================================================================
+       NEVER hardcode `font-size: 16px` on `html`. Using `100%` respects the
+       user's browser default font-size setting (e.g., 16px, 20px, or 24px for
+       accessibility testing). Every spacing, typography, radius, and breakpoint
+       value below uses `rem` so the entire interface scales proportionally.
+       ========================================================================== */
+    :root {
+      --bg-carbon: #0d0f12;
+      --bg-gunmetal: #161a20;
+      --bg-elevated: #1d222a;
+      --border-metallic: #282f3a;
+      --border-highlight: #3a4454;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-crimson: #e11d48;
+      --accent-crimson-hover: #be123c;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --radius-sm: 0.375rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --shadow-card: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+    }
+
+    html {
+      font-size: 100%;
+      scroll-behavior: smooth;
+    }
+
+    /* Optional preview helper class toggled ONLY when user clicks the 24px test button */
+    html.preview-24px {
+      font-size: 24px;
+    }
+
+    html.preview-16px {
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-carbon);
+      color: var(--text-primary);
+      line-height: 1.6;
+      font-size: 1rem;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, p, ul {
+      margin-top: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       REQUIREMENT #2: PAGE STRUCTURE WITH CSS GRID
+       ==========================================================================
+       Semantic landmarks (<header>, <aside>, <main>, <footer>) are positioned
+       using `grid-template-areas`.
+       Mobile-first base stacks all four regions vertically in a single column.
+       At Breakpoint 2 (60rem / 960px), the layout expands into a two-column
+       sidebar + main content architecture with full-width header and footer.
+       ========================================================================== */
+    .page-layout {
+      display: grid;
+      min-height: 100vh;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas:
+        "header"
+        "sidebar"
+        "main"
+        "footer";
+    }
+
+    /* ==========================================================================
+       REQUIREMENT #7: STICKY HEADER (position: sticky)
+       ==========================================================================
+       `position: sticky; top: 0; z-index: 100;` keeps the navigation bar pinned
+       to the top of the viewport as the user scrolls, while staying below the
+       modal overlay (`z-index: 1000`).
+       ========================================================================== */
+    .site-header {
+      grid-area: header;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(13, 15, 18, 0.92);
+      backdrop-filter: blur(0.625rem);
+      border-bottom: 0.0625rem solid var(--border-metallic);
+      padding: 0.875rem 1rem;
+    }
+
+    /* ==========================================================================
+       REQUIREMENT #3A: COMPONENT INTERNALS WITH FLEXBOX — NAVBAR
+       ==========================================================================
+       Flexbox excels at 1-dimensional distribution along a single axis:
+       brand logo on the left, navigation links in the middle/right, and CTA
+       button on the far right, wrapping cleanly on narrow mobile screens.
+       ========================================================================== */
+    .navbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      max-width: 90rem;
+      margin-inline: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      font-size: 1.125rem;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.125rem;
+      height: 2.125rem;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent-crimson), var(--accent-amber));
+      color: #fff;
+      font-size: 0.875rem;
+      font-weight: 900;
+    }
+
+    .brand span.accent {
+      color: var(--accent-crimson);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      order: 3;
+      width: 100%;
+      padding-top: 0.5rem;
+      border-top: 0.0625rem solid var(--border-metallic);
+    }
+
+    .nav-links a {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--accent-amber);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.125rem;
+      border-radius: var(--radius-sm);
+      border: 0.0625rem solid transparent;
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-crimson);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-crimson-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-metallic);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .btn-sm {
+      padding: 0.4375rem 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    /* ==========================================================================
+       SIDEBAR (<aside>)
+       ========================================================================== */
+    .site-sidebar {
+      grid-area: sidebar;
+      background-color: var(--bg-gunmetal);
+      border-bottom: 0.0625rem solid var(--border-metallic);
+      padding: 1.25rem 1rem;
+    }
+
+    .sidebar-section {
+      background-color: var(--bg-elevated);
+      border: 0.0625rem solid var(--border-metallic);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .sidebar-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .sidebar-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-amber);
+      margin-bottom: 0.75rem;
+      font-weight: 800;
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+
+    .sidebar-nav a {
+      display: block;
+      padding: 0.5rem 0.625rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sidebar-nav a:hover {
+      background-color: rgba(225, 29, 72, 0.14);
+      color: var(--text-primary);
+    }
+
+    .font-toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .font-toggle-group .btn {
+      flex: 1 1 5.5rem;
+      font-size: 0.75rem;
+      padding: 0.5rem 0.625rem;
+    }
+
+    .font-toggle-group .btn.active-mode {
+      border-color: var(--accent-amber);
+      background-color: rgba(245, 158, 11, 0.15);
+      color: var(--accent-amber);
+    }
+
+    .hub-meta {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.375rem;
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT (<main>)
+       ========================================================================== */
+    .site-main {
+      grid-area: main;
+      padding: 1.5rem 1rem 3rem;
+      min-width: 0; /* Prevents grid blowout on small viewports */
+    }
+
+    .content-section {
+      margin-bottom: 3rem;
+    }
+
+    .section-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-crimson);
+      margin-bottom: 0.375rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      max-width: 48rem;
+      margin-bottom: 0;
+    }
+
+    /* HERO BANNER */
+    .hero {
+      background:
+        radial-gradient(circle at top right, rgba(225, 29, 72, 0.22), transparent 55%),
+        radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.14), transparent 50%),
+        var(--bg-gunmetal);
+      border: 0.0625rem solid var(--border-metallic);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3125rem 0.75rem;
+      border-radius: 999rem;
+      background-color: rgba(245, 158, 11, 0.15);
+      border: 0.0625rem solid rgba(245, 158, 11, 0.35);
+      color: var(--accent-amber);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-size: 1.75rem;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.875rem;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+      max-width: 44rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    /* ==========================================================================
+       REQUIREMENT #4: RESPONSIVE CARD GRID WITH NO MEDIA QUERIES
+       ==========================================================================
+       `repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr))` automatically
+       calculates how many 17.5rem+ columns fit in the available width and
+       stretches them evenly (`1fr`). Wrapping `17.5rem` in `min(100%, 17.5rem)`
+       guarantees zero overflow even on ultra-narrow viewports or 24px root font.
+       ZERO media queries control `.builds-grid` columns!
+       ========================================================================== */
+    .builds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+      gap: 1.5rem;
+    }
+
+    /* ==========================================================================
+       REQUIREMENT #3B: COMPONENT INTERNALS WITH FLEXBOX — BUILD CARD
+       ==========================================================================
+       `display: flex; flex-direction: column;` turns the card into a vertical
+       flex container. Setting `margin-top: auto` on `.card-footer` pushes the
+       price/action bar to the bottom edge so buttons align horizontally across
+       every card in a row regardless of description length.
+       ========================================================================== */
+    .build-card {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-gunmetal);
+      border: 0.0625rem solid var(--border-metallic);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .build-card:hover {
+      transform: translateY(-0.25rem);
+      border-color: var(--accent-crimson);
+    }
+
+    .card-visual {
+      position: relative;
+      background: linear-gradient(145deg, #12151b, #1d232d);
+      border-bottom: 0.0625rem solid var(--border-metallic);
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 10.5rem;
+    }
+
+    .card-visual svg {
+      width: 100%;
+      max-width: 15rem;
+      height: auto;
+      display: block;
+    }
+
+    .city-pill {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.5625rem;
+      border-radius: 999rem;
+      background-color: rgba(13, 15, 18, 0.85);
+      border: 0.0625rem solid var(--border-highlight);
+      color: var(--accent-amber);
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 1.125rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .spec-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4375rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .spec-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5625rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-elevated);
+      border: 0.0625rem solid var(--border-metallic);
+      color: var(--text-primary);
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 0.0625rem solid var(--border-metallic);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .build-tier {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    /* ==========================================================================
+       REQUIREMENT #3C: COMPONENT INTERNALS WITH FLEXBOX — FORM ROW
+       ==========================================================================
+       `.form-row` uses `display: flex; flex-wrap: wrap; gap: 1rem;` and each
+       `.form-field` uses `flex: 1 1 14rem;` so inputs sit side-by-side when
+       space allows and gracefully wrap on smaller screens without extra queries.
+       ========================================================================== */
+    .quote-card {
+      background-color: var(--bg-gunmetal);
+      border: 0.0625rem solid var(--border-metallic);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .form-field {
+      flex: 1 1 14rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+
+    .form-field label {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      padding: 0.6875rem 0.875rem;
+      border-radius: var(--radius-sm);
+      border: 0.0625rem solid var(--border-metallic);
+      background-color: var(--bg-carbon);
+      color: var(--text-primary);
+      font-size: 0.9375rem;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      outline: 0.125rem solid var(--accent-crimson);
+      border-color: transparent;
+    }
+
+    /* ==========================================================================
+       REQUIREMENT #9: CENTRE ONE ELEMENT FOUR DIFFERENT WAYS
+       ========================================================================== */
+    .centering-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+      gap: 1.25rem;
+    }
+
+    .center-card {
+      background-color: var(--bg-gunmetal);
+      border: 0.0625rem solid var(--border-metallic);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .center-stage {
+      height: 8.5rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-carbon);
+      border: 0.0625rem dashed var(--border-highlight);
+    }
+
+    .kl-badge {
+      padding: 0.4375rem 0.875rem;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent-crimson), #9f1239);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      box-shadow: 0 0.25rem 0.75rem rgba(225, 29, 72, 0.35);
+    }
+
+    /* Method 1: Flexbox — Choose when centering dynamic-size content in a 1D component (navs, buttons, hero blocks). */
+    .center-method-flex {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Method 2: CSS Grid — Choose for the shortest modern syntax (2 lines) when centering single or stacked items. */
+    .center-method-grid {
+      display: grid;
+      place-items: center;
+    }
+
+    /* Method 3: Absolute + Transform — Choose for floating overlays/badges over media when element dimensions are unknown. */
+    .center-method-transform {
+      position: relative;
+    }
+
+    .center-method-transform .kl-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Method 4: Absolute Inset + Margin Auto — Choose when centering an explicitly sized modal/badge without GPU transform blur.
+       (For horizontal-only block centering in normal flow, use `margin-inline: auto;`.) */
+    .center-method-margin-auto {
+      position: relative;
+    }
+
+    .center-method-margin-auto .kl-badge {
+      position: absolute;
+      inset: 0;
+      width: 7.5rem;
+      height: 2.125rem;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-caption h3 {
+      font-size: 0.9375rem;
+      margin-bottom: 0.25rem;
+      color: var(--accent-amber);
+    }
+
+    .center-caption p {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-bottom: 0;
+    }
+
+    /* ==========================================================================
+       REQUIREMENTS #10, #11, #12: DIAGNOSTIC EXERCISES ("BREAK IT, THEN FIX IT")
+       ========================================================================== */
+    .diagnostics-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .diag-card {
+      background-color: var(--bg-gunmetal);
+      border: 0.0625rem solid var(--border-metallic);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .diag-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.875rem;
+      border-bottom: 0.0625rem solid var(--border-metallic);
+    }
+
+    .diag-header h3 {
+      font-size: 1.0625rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .diag-status {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.625rem;
+      border-radius: 999rem;
+    }
+
+    .status-bug {
+      background-color: rgba(225, 29, 72, 0.18);
+      color: #fb7185;
+      border: 0.0625rem solid rgba(225, 29, 72, 0.4);
+    }
+
+    .status-fix {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 0.0625rem solid rgba(16, 185, 129, 0.4);
+    }
+
+    .diag-playground {
+      background-color: var(--bg-carbon);
+      border: 0.0625rem solid var(--border-metallic);
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .diag-explain {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 0;
+    }
+
+    .diag-explain code {
+      background-color: var(--bg-elevated);
+      color: var(--accent-amber);
+      padding: 0.125rem 0.375rem;
+      border-radius: 0.25rem;
+      font-size: 0.8125rem;
+    }
+
+    /* --- EXERCISE 10: Z-INDEX STACKING CONTEXT BUG ---
+       BUGGY STATE: `.stack-parent-a` has `position: relative; z-index: 0;`,
+       which creates a new isolated stacking context at level 0. Its child
+       `.vip-badge` has `z-index: 9999`, but it is trapped inside Parent A's
+       level-0 context and therefore renders BEHIND `.stack-parent-b` (`z-index: 1`).
+       FIXED STATE: `.is-fixed .stack-parent-a` sets `z-index: auto;`, removing
+       the trapping stacking context so `.vip-badge` (`z-index: 9999`) competes
+       directly in the outer context and renders ON TOP of Parent B. */
+    .zindex-demo {
+      position: relative;
+      min-height: 9rem;
+    }
+
+    .stack-parent-a {
+      position: relative;
+      z-index: 0; /* BUG: Creates a stacking context that traps child z-index: 9999 */
+      background-color: var(--bg-elevated);
+      border: 0.0625rem solid var(--border-highlight);
+      border-radius: var(--radius-sm);
+      padding: 0.875rem;
+      max-width: 18rem;
+    }
+
+    .zindex-demo.is-fixed .stack-parent-a {
+      z-index: auto; /* FIX: Removes the trapping stacking context */
+    }
+
+    .vip-badge {
+      position: relative;
+      z-index: 9999;
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.5rem 0.875rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-crimson);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8125rem;
+    }
+
+    .stack-parent-b {
+      position: relative;
+      z-index: 1;
+      margin-top: -1.75rem;
+      margin-left: 3.5rem;
+      background-color: #1e293b;
+      border: 0.125rem solid var(--accent-amber);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      max-width: 20rem;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    /* --- EXERCISE 11: SPECIFICITY CONFLICT (NO !important) ---
+       BUGGY STATE: `#spec-btn` has specificity (1, 0, 0). `.spec-btn-green`
+       has specificity (0, 1, 0). The class CANNOT override the ID.
+       FIXED STATE: Refactoring the base rule to `:where(#spec-btn)` drops its
+       specificity to (0, 0, 0), allowing `.spec-btn-green` (0, 1, 0) to cleanly
+       win without ever touching `!important`. */
+    #spec-btn {
+      background-color: var(--accent-crimson);
+      color: #ffffff;
+      border: 0.0625rem solid #fb7185;
+    }
+
+    /* Fix state uses a separate demo button refactored with :where() (0-0-0 specificity) */
+    :where(#spec-btn-fixed) {
+      background-color: var(--accent-crimson);
+      color: #ffffff;
+      border: 0.0625rem solid #fb7185;
+    }
+
+    .spec-btn-green {
+      background-color: var(--accent-emerald);
+      color: #06281e;
+      border-color: #34d399;
+    }
+
+    /* --- EXERCISE 12: MARGIN COLLAPSE ---
+       BUGGY STATE: Inside a normal block formatting context (`display: block`),
+       adjacent vertical margins (`margin-bottom: 2rem` + `margin-top: 2rem`)
+       collapse into a single `2rem` gap instead of `4rem`.
+       FIXED STATE: Applying `display: flex; flex-direction: column;` creates a
+       Flex formatting context where vertical margins NEVER collapse, revealing
+       the full `4rem` gap. */
+    .collapse-container {
+      display: block;
+      background-color: rgba(245, 158, 11, 0.1);
+      border: 0.0625rem dashed var(--accent-amber);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 1rem;
+    }
+
+    .collapse-container.is-fixed {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .collapse-block-top {
+      background-color: var(--bg-elevated);
+      border: 0.0625rem solid var(--border-highlight);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      margin-bottom: 2rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .collapse-block-bottom {
+      background-color: var(--bg-elevated);
+      border: 0.0625rem solid var(--border-highlight);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      margin-top: 2rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .gap-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-elevated);
+      border: 0.0625rem solid var(--border-metallic);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    /* ==========================================================================
+       FOOTER (<footer>)
+       ========================================================================== */
+    .site-footer {
+      grid-area: footer;
+      background-color: var(--bg-gunmetal);
+      border-top: 0.0625rem solid var(--border-metallic);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       REQUIREMENT #8: MODAL OVERLAY (position: fixed + working z-index)
+       ==========================================================================
+       `position: fixed; inset: 0; z-index: 1000;` removes the modal from normal
+       flow and pins it over the entire viewport, cleanly above `.site-header`
+       (`z-index: 100`).
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: rgba(5, 7, 10, 0.8);
+      backdrop-filter: blur(0.375rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .modal-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 32rem;
+      background-color: var(--bg-gunmetal);
+      border: 0.0625rem solid var(--border-highlight);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-close {
+      background: var(--bg-elevated);
+      border: 0.0625rem solid var(--border-metallic);
+      color: var(--text-primary);
+      width: 2rem;
+      height: 2rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      border-color: var(--accent-crimson);
+      color: var(--accent-crimson);
+    }
+
+    /* TOAST NOTIFICATION (Replaces alert()) */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 1100;
+      background-color: var(--bg-elevated);
+      border: 0.0625rem solid var(--accent-emerald);
+      color: var(--text-primary);
+      padding: 0.875rem 1.25rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      font-size: 0.875rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(1rem);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       REQUIREMENT #5: MOBILE-FIRST BREAKPOINTS (3+ min-width QUERIES)
+       ==========================================================================
+       Base styles above target small mobile viewports first.
+       Each `min-width` query progressively enhances the layout upward.
+       ========================================================================== */
+
+    /* BREAKPOINT 1: 40rem (640px) — Horizontal navbar, wider hero spacing */
+    @media (min-width: 40rem) {
+      .site-header {
+        padding: 0.875rem 1.5rem;
+      }
+
+      .nav-links {
+        order: 0;
+        width: auto;
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .hero {
+        padding: 2.25rem 2rem;
+      }
+
+      .hero h1 {
+        font-size: 2.25rem;
+      }
+
+      .site-main {
+        padding: 2rem 1.5rem 3.5rem;
+      }
+    }
+
+    /* BREAKPOINT 2: 60rem (960px) — CSS Grid switches to 18rem Sidebar + Main */
+    @media (min-width: 60rem) {
+      .page-layout {
+        grid-template-columns: 18rem minmax(0, 1fr);
+        grid-template-rows: auto 1fr auto;
+        grid-template-areas:
+          "header header"
+          "sidebar main"
+          "footer footer";
+      }
+
+      .site-sidebar {
+        border-bottom: 0;
+        border-right: 0.0625rem solid var(--border-metallic);
+        padding: 1.5rem 1.25rem;
+      }
+
+      .sidebar-sticky-inner {
+        position: sticky;
+        top: 5.25rem;
+      }
+
+      .site-main {
+        padding: 2.25rem 2rem 4rem;
+      }
+    }
+
+    /* BREAKPOINT 3: 80rem (1280px) — Expanded sidebar (20rem), larger hero type */
+    @media (min-width: 80rem) {
+      .page-layout {
+        grid-template-columns: 20rem minmax(0, 1fr);
+      }
+
+      .hero {
+        padding: 3rem 2.75rem;
+      }
+
+      .hero h1 {
+        font-size: 2.75rem;
+      }
+
+      .site-main {
+        padding: 2.5rem 3rem 4.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-layout">
+    <!-- ======================================================================
+         HEADER (Sticky + Flexbox Navbar)
+         ====================================================================== -->
+    <header class="site-header">
+      <nav class="navbar" aria-label="Primary Navigation">
+        <a href="#top" class="brand">
+          <span class="brand-badge">CL</span>
+          <span>CRUNCHLABS <span class="accent">CUSTOMZ</span></span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="#builds">Custom Builds</a></li>
+          <li><a href="#quote">Quote Form</a></li>
+          <li><a href="#centering-lab">4-Way Centering</a></li>
+          <li><a href="#diagnostics-lab">Diagnostics Lab</a></li>
+        </ul>
+
+        <button type="button" class="btn btn-primary" id="open-booking-modal">
+          Book Build
+        </button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         SIDEBAR (<aside>) — Studio Hubs & Requirement #6 Font-Size Tester
+         ====================================================================== -->
+    <aside class="site-sidebar" aria-label="Studio Navigation and CSS Tools">
+      <div class="sidebar-sticky-inner">
+        <div class="sidebar-section">
+          <h2 class="sidebar-title">Garage Sections</h2>
+          <ul class="sidebar-nav">
+            <li><a href="#builds">01. Featured Kerala Builds</a></li>
+            <li><a href="#quote">02. Modification Quote</a></li>
+            <li><a href="#centering-lab">03. 4 Ways to Center</a></li>
+            <li><a href="#diagnostics-lab">04. Break &amp; Fix Lab (#10–12)</a></li>
+          </ul>
+        </div>
+
+        <!-- Requirement #6: Root Font Size Previewer -->
+        <div class="sidebar-section">
+          <h2 class="sidebar-title">Req #6: Root Font Preview</h2>
+          <p class="hub-meta">
+            All spacing &amp; typography use <code>rem</code> with <code>html { font-size: 100%; }</code>. Test 24px scaling live or reset to your browser default:
+          </p>
+          <div class="font-toggle-group">
+            <button type="button" class="btn btn-secondary" id="font-16">16px</button>
+            <button type="button" class="btn btn-secondary" id="font-24">24px Test</button>
+            <button type="button" class="btn btn-secondary active-mode" id="font-reset">Browser 100%</button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h2 class="sidebar-title">Kerala Studio Hubs</h2>
+          <p class="hub-meta"><strong>Trivandrum:</strong> Kazhakootam Bypass, NH66</p>
+          <p class="hub-meta"><strong>Kochi:</strong> Edappally Motorsport Lane</p>
+          <p class="hub-meta"><strong>Dyno &amp; Paint:</strong> Mon–Sat, 9:30 AM – 7:30 PM</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         MAIN CONTENT (<main>)
+         ====================================================================== -->
+    <main class="site-main" id="top">
+      <!-- HERO -->
+      <section class="hero" aria-label="Studio Introduction">
+        <span class="hero-tag">Crunchlabs Customz Kerala &bull; Thiruvananthapuram &amp; Kochi &bull; 100% Vanilla CSS</span>
+        <h1>Crunchlabs Customz: Precision Automotive Modification &amp; Custom Builds in Kerala</h1>
+        <p>
+          From Stage-2 ECU remaps and JDM widebody builds to Western Ghats 4x4 overland rigs and 2-stroke restomods. Engineered from scratch with plain HTML &amp; CSS Grid/Flexbox primitives—zero frameworks.
+        </p>
+        <div class="hero-actions">
+          <a href="#builds" class="btn btn-primary">Explore 6 Custom Builds</a>
+          <a href="#diagnostics-lab" class="btn btn-secondary">Open CSS Diagnostics Lab</a>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SECTION 1: FEATURED CUSTOM BUILDS (Req #3B Flexbox + Req #4 No-MQ Grid)
+           ==================================================================== -->
+      <section class="content-section" id="builds">
+        <div class="section-header">
+          <span class="section-eyebrow">Requirement #4 &bull; Auto-Fit Grid (Zero Media Queries)</span>
+          <h2 class="section-title">Featured Kerala Custom Builds</h2>
+          <p class="section-subtitle">
+            Resize the viewport: this 6-card grid adapts automatically via <code>repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr))</code> with no media queries, while Flexbox keeps every card footer aligned.
+          </p>
+        </div>
+
+        <div class="builds-grid">
+          <!-- Build 1 -->
+          <article class="build-card">
+            <div class="card-visual">
+              <span class="city-pill">Trivandrum</span>
+              <svg viewBox="0 0 240 110" aria-label="Stage-2 Hyundai Verna Fluidic silhouette">
+                <path d="M22 76 L34 54 L78 36 L148 36 L192 54 L218 62 L218 78 L22 78 Z" fill="#f1f5f9" stroke="#e11d48" stroke-width="2.5"/>
+                <path d="M84 42 L142 42 L172 54 L66 54 Z" fill="#0d0f12"/>
+                <circle cx="66" cy="78" r="15" fill="#161a20" stroke="#f59e0b" stroke-width="3.5"/>
+                <circle cx="176" cy="78" r="15" fill="#161a20" stroke="#f59e0b" stroke-width="3.5"/>
+                <line x1="12" y1="95" x2="228" y2="95" stroke="#282f3a" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">Stage-2 Hyundai Verna Fluidic</h3>
+              <p class="card-desc">Pearl White street-spec sedan dialed in with adjustable coilovers, Borla cat-back exhaust, and custom Stage-2 ECU remap.</p>
+              <div class="spec-tags">
+                <span class="spec-tag">Pearl White</span>
+                <span class="spec-tag">Coilovers</span>
+                <span class="spec-tag">Borla Exhaust</span>
+                <span class="spec-tag">ECU Remap</span>
+              </div>
+              <div class="card-footer">
+                <span class="build-tier">168 WHP Tune</span>
+                <button type="button" class="btn btn-secondary btn-sm inspect-btn"
+                  data-title="Stage-2 Hyundai Verna Fluidic"
+                  data-city="Thiruvananthapuram"
+                  data-specs="Pearl White paint correction, BC Racing coilovers, Borla stainless exhaust, Stage-2 dyno ECU remap.">
+                  Inspect Build
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Build 2 -->
+          <article class="build-card">
+            <div class="card-visual">
+              <span class="city-pill">Vattiyoorkavu</span>
+              <svg viewBox="0 0 240 110" aria-label="Candy-Red Yamaha Crux Resto-Mod silhouette">
+                <circle cx="62" cy="74" r="19" fill="none" stroke="#94a3b8" stroke-width="4"/>
+                <circle cx="178" cy="74" r="19" fill="none" stroke="#94a3b8" stroke-width="4"/>
+                <path d="M62 74 L102 44 L152 44 L178 74 M102 44 L94 28 L82 28" fill="none" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>
+                <rect x="110" y="36" width="44" height="12" rx="6" fill="#f59e0b"/>
+                <line x1="12" y1="95" x2="228" y2="95" stroke="#282f3a" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">Candy-Red Yamaha Crux Resto-Mod</h3>
+              <p class="card-desc">Stripped-down vintage frame finished in deep multi-coat candy red with hand-stitched tan scrambler seat and LED halo.</p>
+              <div class="spec-tags">
+                <span class="spec-tag">Vintage Frame</span>
+                <span class="spec-tag">Candy Paint</span>
+                <span class="spec-tag">Scrambler Seat</span>
+              </div>
+              <div class="card-footer">
+                <span class="build-tier">Full Resto-Mod</span>
+                <button type="button" class="btn btn-secondary btn-sm inspect-btn"
+                  data-title="Candy-Red Yamaha Crux Resto-Mod"
+                  data-city="Vattiyoorkavu, Trivandrum"
+                  data-specs="Sandblasted vintage frame, 5-layer candy crimson paint, custom scrambler seat, spoked wheels & dual-purpose rubber.">
+                  Inspect Build
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Build 3 -->
+          <article class="build-card">
+            <div class="card-visual">
+              <span class="city-pill">Kochi</span>
+              <svg viewBox="0 0 240 110" aria-label="Widebody Nissan Skyline GT-R Tribute silhouette">
+                <path d="M18 76 L26 52 L72 34 L144 34 L182 50 L220 56 L222 76 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+                <path d="M22 44 L36 44 L34 54 L20 54 Z" fill="#e11d48"/>
+                <path d="M78 40 L138 40 L166 52 L60 52 Z" fill="#0d0f12"/>
+                <circle cx="64" cy="76" r="16" fill="#0d0f12" stroke="#e11d48" stroke-width="4"/>
+                <circle cx="178" cy="76" r="16" fill="#0d0f12" stroke="#e11d48" stroke-width="4"/>
+                <line x1="12" y1="95" x2="228" y2="95" stroke="#282f3a" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">Widebody Nissan Skyline GT-R Tribute</h3>
+              <p class="card-desc">Aggressive riveted Liberty-style fender flares, forged deep-dish multi-piece alloys, and carbon rear GT wing.</p>
+              <div class="spec-tags">
+                <span class="spec-tag">Liberty Flares</span>
+                <span class="spec-tag">Forged Alloys</span>
+                <span class="spec-tag">GT Aero</span>
+              </div>
+              <div class="card-footer">
+                <span class="build-tier">Showstopper</span>
+                <button type="button" class="btn btn-secondary btn-sm inspect-btn"
+                  data-title="Widebody Nissan Skyline GT-R Tribute"
+                  data-city="Kochi"
+                  data-specs="Custom widebody overfenders, 19-inch forged deep-dish alloys, front-mount intercooler, bespoke matte gunmetal wrap.">
+                  Inspect Build
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Build 4 -->
+          <article class="build-card">
+            <div class="card-visual">
+              <span class="city-pill">Munnar Trail</span>
+              <svg viewBox="0 0 240 110" aria-label="Monsoon Spec Mahindra Thar 4x4 silhouette">
+                <path d="M36 72 L40 34 L140 34 L152 50 L204 52 L208 72 Z" fill="#334155" stroke="#10b981" stroke-width="2.5"/>
+                <rect x="52" y="40" width="38" height="16" fill="#0d0f12"/>
+                <rect x="98" y="40" width="36" height="16" fill="#0d0f12"/>
+                <circle cx="68" cy="76" r="18" fill="#0d0f12" stroke="#f59e0b" stroke-width="4.5"/>
+                <circle cx="174" cy="76" r="18" fill="#0d0f12" stroke="#f59e0b" stroke-width="4.5"/>
+                <line x1="12" y1="95" x2="228" y2="95" stroke="#282f3a" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">Monsoon Spec Mahindra Thar 4x4</h3>
+              <p class="card-desc">Built for Western Ghats slush with a 3-inch suspension lift, raised safari snorkel, steel winch bumper, and mud-terrain tires.</p>
+              <div class="spec-tags">
+                <span class="spec-tag">3" Lift Kit</span>
+                <span class="spec-tag">Snorkel</span>
+                <span class="spec-tag">Winch Bumper</span>
+                <span class="spec-tag">M/T Tires</span>
+              </div>
+              <div class="card-footer">
+                <span class="build-tier">4x4 Overland</span>
+                <button type="button" class="btn btn-secondary btn-sm inspect-btn"
+                  data-title="Monsoon Spec Mahindra Thar 4x4"
+                  data-city="Munnar Trail Ready"
+                  data-specs="3-inch Ironman lift, raised intake snorkel, 12,000 lb recovery winch bumper, 33-inch mud-terrain tires & underbody armor.">
+                  Inspect Build
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Build 5 -->
+          <article class="build-card">
+            <div class="card-visual">
+              <span class="city-pill">Calicut</span>
+              <svg viewBox="0 0 240 110" aria-label="Yamaha RX100 2-Stroke Restomod silhouette">
+                <circle cx="60" cy="74" r="19" fill="none" stroke="#f59e0b" stroke-width="4"/>
+                <circle cx="180" cy="74" r="19" fill="none" stroke="#f59e0b" stroke-width="4"/>
+                <path d="M60 74 L98 46 L154 46 L180 74" fill="none" stroke="#94a3b8" stroke-width="4"/>
+                <rect x="96" y="34" width="46" height="14" rx="7" fill="#cbd5e1"/>
+                <path d="M142 44 L172 44 C172 34 152 34 142 44 Z" fill="#e11d48"/>
+                <line x1="12" y1="95" x2="228" y2="95" stroke="#282f3a" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">Yamaha RX100 2-Stroke Restomod</h3>
+              <p class="card-desc">Ported 2-stroke barrel with custom expansion chamber, chrome spoke wheels, front disc conversion, and period-correct metallic finish.</p>
+              <div class="spec-tags">
+                <span class="spec-tag">2-Stroke Ported</span>
+                <span class="spec-tag">Expansion Chamber</span>
+                <span class="spec-tag">Front Disc</span>
+              </div>
+              <div class="card-footer">
+                <span class="build-tier">2-Stroke Legend</span>
+                <button type="button" class="btn btn-secondary btn-sm inspect-btn"
+                  data-title="Yamaha RX100 2-Stroke Restomod"
+                  data-city="Calicut (Kozhikode)"
+                  data-specs="Stage-1 ported cylinder, hand-welded expansion chamber, 12V CDI upgrade, front hydraulic disc brake & custom metallic paint.">
+                  Inspect Build
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Build 6 -->
+          <article class="build-card">
+            <div class="card-visual">
+              <span class="city-pill">Thrissur</span>
+              <svg viewBox="0 0 240 110" aria-label="VW Polo GT TSI Track Spec silhouette">
+                <path d="M26 78 L38 52 L84 36 L152 36 L188 54 L214 62 L214 78 Z" fill="#e11d48" stroke="#f1f5f9" stroke-width="2"/>
+                <path d="M88 42 L146 42 L174 54 L66 54 Z" fill="#0d0f12"/>
+                <circle cx="64" cy="80" r="15" fill="#0d0f12" stroke="#f1f5f9" stroke-width="3.5"/>
+                <circle cx="176" cy="80" r="15" fill="#0d0f12" stroke="#f1f5f9" stroke-width="3.5"/>
+                <line x1="12" y1="95" x2="228" y2="95" stroke="#282f3a" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">VW Polo GT TSI Track Spec</h3>
+              <p class="card-desc">DSG Stage-2 remapped hot hatch with Bilstein B14 coilovers, Tarox slotted rotors, carbon splitter, and semi-slick track rubber.</p>
+              <div class="spec-tags">
+                <span class="spec-tag">Stage-2 DSG</span>
+                <span class="spec-tag">Bilstein B14</span>
+                <span class="spec-tag">Track Aero</span>
+              </div>
+              <div class="card-footer">
+                <span class="build-tier">Track Spec</span>
+                <button type="button" class="btn btn-secondary btn-sm inspect-btn"
+                  data-title="VW Polo GT TSI Track Spec"
+                  data-city="Thrissur"
+                  data-specs="Stage-2 ECU & TCU remap, Bilstein B14 coilovers, Tarox brake upgrade, carbon front splitter & lightweight 16-inch track alloys.">
+                  Inspect Build
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SECTION 2: REQUEST A MODIFICATION QUOTE (Req #3C Flexbox Form Row)
+           ==================================================================== -->
+      <section class="content-section" id="quote">
+        <div class="section-header">
+          <span class="section-eyebrow">Requirement #3C &bull; Flexbox Form Row</span>
+          <h2 class="section-title">Request a Modification Quote</h2>
+          <p class="section-subtitle">
+            Each input uses <code>flex: 1 1 14rem;</code> inside a wrapping Flex row so fields align seamlessly on desktop and stack cleanly on mobile.
+          </p>
+        </div>
+
+        <form class="quote-card" id="quote-form">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="q-name">Your Name</label>
+              <input type="text" id="q-name" required placeholder="e.g., Arjun Nair">
+            </div>
+            <div class="form-field">
+              <label for="q-vehicle">Vehicle Model</label>
+              <input type="text" id="q-vehicle" required placeholder="e.g., 2022 Mahindra Thar / Civic FD">
+            </div>
+            <div class="form-field">
+              <label for="q-district">Kerala District</label>
+              <select id="q-district" required>
+                <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+                <option value="Ernakulam (Kochi)">Ernakulam (Kochi)</option>
+                <option value="Kozhikode">Kozhikode</option>
+                <option value="Thrissur">Thrissur</option>
+                <option value="Kottayam">Kottayam</option>
+                <option value="Kannur">Kannur</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="q-category">Mod Category</label>
+              <select id="q-category" required>
+                <option value="ECU Remap & Exhaust">ECU Remap &amp; Exhaust</option>
+                <option value="Widebody & Custom Paint">Widebody &amp; Custom Paint</option>
+                <option value="4x4 Lift & Overland">4x4 Lift &amp; Overland</option>
+                <option value="Cafe Racer / Resto-Mod">Cafe Racer / Resto-Mod</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit Build Inquiry</button>
+        </form>
+      </section>
+
+      <!-- ====================================================================
+           SECTION 3: CENTRE ONE ELEMENT FOUR DIFFERENT WAYS (Req #9)
+           ==================================================================== -->
+      <section class="content-section" id="centering-lab">
+        <div class="section-header">
+          <span class="section-eyebrow">Requirement #9 &bull; Centering Primitives</span>
+          <h2 class="section-title">4 Ways to Center an Element</h2>
+          <p class="section-subtitle">
+            Each box centers the exact same <strong>KL CUSTOM</strong> badge both horizontally and vertically using a different CSS technique, with guidance on when to choose each.
+          </p>
+        </div>
+
+        <div class="centering-grid">
+          <div class="center-card">
+            <div class="center-stage center-method-flex">
+              <div class="kl-badge">CRUNCHLABS</div>
+            </div>
+            <div class="center-caption">
+              <h3>1. Flexbox</h3>
+              <p><code>display: flex; justify-content: center; align-items: center;</code> — Best for 1D components like buttons, navbars, and cards with dynamic content size.</p>
+            </div>
+          </div>
+
+          <div class="center-card">
+            <div class="center-stage center-method-grid">
+              <div class="kl-badge">CRUNCHLABS</div>
+            </div>
+            <div class="center-caption">
+              <h3>2. CSS Grid</h3>
+              <p><code>display: grid; place-items: center;</code> — Shortest modern 2-line solution; ideal for quick single-child or overlapping-layer centering.</p>
+            </div>
+          </div>
+
+          <div class="center-card">
+            <div class="center-stage center-method-transform">
+              <div class="kl-badge">CRUNCHLABS</div>
+            </div>
+            <div class="center-caption">
+              <h3>3. Absolute + Transform</h3>
+              <p><code>top: 50%; left: 50%; transform: translate(-50%, -50%);</code> — Best for floating overlays or badges over images when element dimensions are unknown.</p>
+            </div>
+          </div>
+
+          <div class="center-card">
+            <div class="center-stage center-method-margin-auto">
+              <div class="kl-badge">CRUNCHLABS</div>
+            </div>
+            <div class="center-caption">
+              <h3>4. Inset + Margin Auto</h3>
+              <p><code>position: absolute; inset: 0; margin: auto;</code> — Great for fixed-size modals/badges without transform blur. (Use <code>margin-inline: auto</code> for horizontal block centering.)</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SECTION 4: DIAGNOSTIC EXERCISES (Req #10, #11, #12)
+           ==================================================================== -->
+      <section class="content-section" id="diagnostics-lab">
+        <div class="section-header">
+          <span class="section-eyebrow">Requirements #10, #11, #12 &bull; Interactive Lab</span>
+          <h2 class="section-title">Diagnostic Exercises: Break It, Then Fix It</h2>
+          <p class="section-subtitle">
+            Toggle each exercise between its reproduced <strong>Buggy State</strong> and its <strong>Fixed State</strong> to inspect stacking contexts, specificity without <code>!important</code>, and margin collapse live.
+          </p>
+        </div>
+
+        <div class="diagnostics-stack">
+          <!-- Exercise 10 -->
+          <article class="diag-card">
+            <div class="diag-header">
+              <div>
+                <h3>Exercise #10: z-index Stacking Context Bug</h3>
+                <span class="diag-status status-bug" id="status-10">BUGGY: z-index 9999 trapped behind z-index 1</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="toggle-10">Apply Fix</button>
+            </div>
+            <div class="diag-playground">
+              <div class="zindex-demo" id="demo-10">
+                <div class="stack-parent-a">
+                  <strong>Parent A</strong> (<code>z-index: 0</code> in buggy state)
+                  <div class="vip-badge">VIP Badge (z-index: 9999)</div>
+                </div>
+                <div class="stack-parent-b">
+                  Sibling Parent B (<code>z-index: 1</code>) — overlaps Parent A's VIP Badge when Parent A creates a stacking context!
+                </div>
+              </div>
+            </div>
+            <p class="diag-explain">
+              <strong>Why it breaks:</strong> Setting <code>position: relative; z-index: 0;</code> on Parent A creates a new stacking context. Its child's <code>z-index: 9999</code> is only compared inside Parent A, so the entire group stays behind Sibling B (<code>z-index: 1</code>). <strong>Fix:</strong> Changing Parent A to <code>z-index: auto;</code> removes the trapping context so the VIP Badge competes directly in the outer context.
+            </p>
+          </article>
+
+          <!-- Exercise 11 -->
+          <article class="diag-card">
+            <div class="diag-header">
+              <div>
+                <h3>Exercise #11: Specificity Conflict (NO <code>!important</code>)</h3>
+                <span class="diag-status status-bug" id="status-11">BUGGY: #id (1-0-0) beats .class (0-1-0)</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="toggle-11">Apply Fix</button>
+            </div>
+            <div class="diag-playground">
+              <button type="button" class="btn spec-btn-green" id="spec-btn">
+                Dyno Tuned Button (.spec-btn-green applied)
+              </button>
+            </div>
+            <p class="diag-explain">
+              <strong>Why it breaks:</strong> <code>#spec-btn</code> has specificity <code>(1, 0, 0)</code> while <code>.spec-btn-green</code> has <code>(0, 1, 0)</code>, so the red ID rule blocks the emerald class. <strong>Fix (no <code>!important</code>):</strong> Wrapping the base selector in <code>:where(#spec-btn-fixed)</code> lowers its specificity to <code>(0, 0, 0)</code> so <code>.spec-btn-green</code> <code>(0, 1, 0)</code> cleanly wins.
+            </p>
+          </article>
+
+          <!-- Exercise 12 -->
+          <article class="diag-card">
+            <div class="diag-header">
+              <div>
+                <h3>Exercise #12: Vertical Margin Collapse</h3>
+                <span class="diag-status status-bug" id="status-12">BUGGY: 2rem + 2rem collapses to 2rem</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="toggle-12">Apply Fix</button>
+            </div>
+            <div class="diag-playground">
+              <div class="collapse-container" id="demo-12">
+                <div class="collapse-block-top" id="block-top">Turbo Kit Spec (<code>margin-bottom: 2rem</code>)</div>
+                <div class="collapse-block-bottom" id="block-bottom">Exhaust Spec (<code>margin-top: 2rem</code>)</div>
+              </div>
+              <div class="gap-readout" id="gap-readout">Measured Gap: calculating...</div>
+            </div>
+            <p class="diag-explain">
+              <strong>Why it breaks:</strong> In normal block flow, touching vertical margins between siblings collapse into the larger single margin (<code>2rem</code> instead of <code>4rem</code>). <strong>Fix:</strong> Switching the parent to <code>display: flex; flex-direction: column;</code> establishes a Flex formatting context where vertical margins never collapse, revealing the full <code>4rem</code> gap.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         FOOTER (<footer>)
+         ====================================================================== -->
+    <footer class="site-footer">
+      <p>&copy; 2026 CRUNCHLABS CUSTOMZ — Thiruvananthapuram &amp; Kochi. Built with 100% Vanilla HTML &amp; CSS Primitives.</p>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       REQUIREMENT #8: MODAL OVERLAY (position: fixed; z-index: 1000)
+       ======================================================================== -->
+  <div class="modal-overlay" id="build-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="section-eyebrow" id="modal-city">Crunchlabs Customz &bull; Kerala</span>
+          <h3 class="card-title" id="modal-title">Book Your Custom Build</h3>
+        </div>
+        <button type="button" class="modal-close" id="close-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <p class="card-desc" id="modal-specs">
+        Reserve a consultation slot at our Thiruvananthapuram or Kochi garage for ECU tuning, widebody fabrication, or custom paintwork.
+      </p>
+      <div class="hero-actions">
+        <a href="#quote" class="btn btn-primary" id="modal-go-quote">Proceed to Quote Form</a>
+        <button type="button" class="btn btn-secondary" id="modal-dismiss">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast confirmation -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       VANILLA JS INTERACTIVITY
+       1. Modal overlay open/close + Escape key support (Req #8)
+       2. Root font-size previewer 16px / 24px / Browser 100% (Req #6)
+       3. Interactive Bug vs Fix toggles for Diagnostics #10, #11, #12
+       4. Quote form submission toast (no alert())
+       ======================================================================== */
+    (function () {
+      const htmlEl = document.documentElement;
+      const modal = document.getElementById('build-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalCity = document.getElementById('modal-city');
+      const modalSpecs = document.getElementById('modal-specs');
+      const toast = document.getElementById('toast');
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toast.classList.remove('is-visible');
+        }, 3200);
+      }
+
+      /* --- Modal Logic --- */
+      function openModal(title, city, specs) {
+        modalTitle.textContent = title;
+        modalCity.textContent = city;
+        modalSpecs.textContent = specs;
+        modal.classList.add('is-open');
+      }
+
+      function closeModal() {
+        modal.classList.remove('is-open');
+      }
+
+      document.getElementById('open-booking-modal').addEventListener('click', () => {
+        openModal(
+          'Book Your Custom Build',
+          'Thiruvananthapuram & Kochi',
+          'Reserve a garage bay for Stage-2 ECU tuning, custom paint, 4x4 overland upgrades, or cafe racer fabrication.'
+        );
+      });
+
+      document.querySelectorAll('.inspect-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openModal(btn.dataset.title, btn.dataset.city, btn.dataset.specs);
+        });
+      });
+
+      document.getElementById('close-modal').addEventListener('click', closeModal);
+      document.getElementById('modal-dismiss').addEventListener('click', closeModal);
+      document.getElementById('modal-go-quote').addEventListener('click', closeModal);
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+          closeModal();
+        }
+      });
+
+      /* --- Req #6: Root Font Size Previewer --- */
+      const btn16 = document.getElementById('font-16');
+      const btn24 = document.getElementById('font-24');
+      const btnReset = document.getElementById('font-reset');
+
+      function setFontMode(mode) {
+        htmlEl.classList.remove('preview-16px', 'preview-24px');
+        [btn16, btn24, btnReset].forEach((b) => b.classList.remove('active-mode'));
+        if (mode === '16') {
+          htmlEl.classList.add('preview-16px');
+          btn16.classList.add('active-mode');
+        } else if (mode === '24') {
+          htmlEl.classList.add('preview-24px');
+          btn24.classList.add('active-mode');
+        } else {
+          btnReset.classList.add('active-mode');
+        }
+        updateMarginGapReadout();
+      }
+
+      btn16.addEventListener('click', () => setFontMode('16'));
+      btn24.addEventListener('click', () => setFontMode('24'));
+      btnReset.addEventListener('click', () => setFontMode('reset'));
+
+      /* --- Exercise #10: z-index Stacking Context Toggle --- */
+      const demo10 = document.getElementById('demo-10');
+      const status10 = document.getElementById('status-10');
+      const toggle10 = document.getElementById('toggle-10');
+
+      toggle10.addEventListener('click', () => {
+        const isFixed = demo10.classList.toggle('is-fixed');
+        status10.className = 'diag-status ' + (isFixed ? 'status-fix' : 'status-bug');
+        status10.textContent = isFixed
+          ? 'FIXED: Parent A z-index: auto lets VIP Badge (9999) render on top'
+          : 'BUGGY: z-index 9999 trapped behind z-index 1';
+        toggle10.textContent = isFixed ? 'Reproduce Bug' : 'Apply Fix';
+      });
+
+      /* --- Exercise #11: Specificity Conflict Toggle (NO !important) --- */
+      const specBtn = document.getElementById('spec-btn');
+      const status11 = document.getElementById('status-11');
+      const toggle11 = document.getElementById('toggle-11');
+      let specFixed = false;
+
+      toggle11.addEventListener('click', () => {
+        specFixed = !specFixed;
+        specBtn.id = specFixed ? 'spec-btn-fixed' : 'spec-btn';
+        status11.className = 'diag-status ' + (specFixed ? 'status-fix' : 'status-bug');
+        status11.textContent = specFixed
+          ? 'FIXED: :where(#id) (0-0-0) lets .spec-btn-green (0-1-0) win!'
+          : 'BUGGY: #id (1-0-0) beats .class (0-1-0)';
+        toggle11.textContent = specFixed ? 'Reproduce Bug' : 'Apply Fix';
+      });
+
+      /* --- Exercise #12: Margin Collapse Toggle + Live Gap Measurement --- */
+      const demo12 = document.getElementById('demo-12');
+      const status12 = document.getElementById('status-12');
+      const toggle12 = document.getElementById('toggle-12');
+      const blockTop = document.getElementById('block-top');
+      const blockBottom = document.getElementById('block-bottom');
+      const gapReadout = document.getElementById('gap-readout');
+
+      function updateMarginGapReadout() {
+        const rectTop = blockTop.getBoundingClientRect();
+        const rectBottom = blockBottom.getBoundingClientRect();
+        const pxGap = Math.round(rectBottom.top - rectTop.bottom);
+        const rootPx = parseFloat(getComputedStyle(htmlEl).fontSize) || 16;
+        const remGap = (pxGap / rootPx).toFixed(1);
+        gapReadout.textContent = `Measured Vertical Gap: ${pxGap}px (${remGap}rem)`;
+      }
+
+      toggle12.addEventListener('click', () => {
+        const isFixed = demo12.classList.toggle('is-fixed');
+        status12.className = 'diag-status ' + (isFixed ? 'status-fix' : 'status-bug');
+        status12.textContent = isFixed
+          ? 'FIXED: Flex column prevents collapse -> full 4rem gap!'
+          : 'BUGGY: 2rem + 2rem collapses to 2rem';
+        toggle12.textContent = isFixed ? 'Reproduce Bug' : 'Apply Fix';
+        updateMarginGapReadout();
+      });
+
+      window.addEventListener('resize', updateMarginGapReadout);
+      updateMarginGapReadout();
+
+      /* --- Quote Form Submission --- */
+      document.getElementById('quote-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('q-name').value.trim();
+        const district = document.getElementById('q-district').value;
+        showToast(`Quote request received for ${name} (${district}). Our garage team will call shortly!`);
+        e.target.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
